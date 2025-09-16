@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conditional Probability Solution #2</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.2) 0%, transparent 50%);
+            opacity: 0.8;
+        }
+
+        h1 {
+            font-size: 2.8em;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+            z-index: 1;
+            position: relative;
+        }
+
+        .subtitle {
+            font-size: 1.3em;
+            opacity: 0.9;
+            z-index: 1;
+            position: relative;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .problem-statement {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            padding: 35px;
+            border-radius: 15px;
+            margin-bottom: 35px;
+            border-left: 6px solid #ff6b6b;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .given-data {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+            margin: 35px 0;
+        }
+
+        .data-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+            border-top: 5px solid #9b59b6;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .data-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.5s;
+        }
+
+        .data-card:hover::before {
+            left: 100%;
+        }
+
+        .data-card:hover {
+            transform: translateY(-8px) scale(1.03);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .data-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .data-label {
+            color: #7f8c8d;
+            font-size: 1em;
+            font-weight: 500;
+            position: relative;
+            z-index: 1;
+        }
+
+        .key-insight {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fab1a0 100%);
+            padding: 25px;
+            border-radius: 12px;
+            margin: 30px 0;
+            border-left: 5px solid #e17055;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .key-insight h3 {
+            color: #2d3436;
+            margin-bottom: 15px;
+            font-size: 1.4em;
+        }
+
+        .venn-container {
+            display: flex;
+            justify-content: center;
+            margin: 40px 0;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .solution-section {
+            margin: 40px 0;
+            padding: 35px;
+            background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+            border-radius: 15px;
+            border-left: 6px solid #3f51b5;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .solution-title {
+            font-size: 1.6em;
+            margin-bottom: 25px;
+            color: #1a237e;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .solution-steps {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-top: 25px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .step {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #17a2b8;
+            transition: transform 0.2s ease;
+        }
+
+        .step:hover {
+            transform: translateX(5px);
+        }
+
+        .formula {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.2em;
+            text-align: center;
+            margin: 20px 0;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .formula::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.8s;
+        }
+
+        .formula:hover::before {
+            left: 100%;
+        }
+
+        .result {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 1.4em;
+            font-weight: bold;
+            margin: 25px 0;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result::after {
+            content: '✓';
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 1.5em;
+            opacity: 0.7;
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, #a8e6cf 0%, #dcedc1 100%);
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .number-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2em;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes bounceIn {
+            0%, 20%, 40%, 60%, 80% {
+                transform: translateY(0);
+            }
+            10% {
+                transform: translateY(-10px);
+            }
+            30% {
+                transform: translateY(-5px);
+            }
+        }
+
+        .animate-slide {
+            animation: slideInLeft 0.8s ease-out forwards;
+        }
+
+        .animate-bounce {
+            animation: bounceIn 1s ease-out forwards;
+        }
+
+        .math-expression {
+            font-family: 'Times New Roman', serif;
+            font-size: 1.15em;
+            line-height: 1.6;
+        }
+
+        .fraction {
+            display: inline-block;
+            vertical-align: middle;
+            text-align: center;
+        }
+
+        .fraction .numerator {
+            display: block;
+            border-bottom: 1px solid currentColor;
+            padding-bottom: 2px;
+        }
+
+        .fraction .denominator {
+            display: block;
+            padding-top: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎲 Conditional Probability Solution #2</h1>
+            <p class="subtitle">Advanced problem with complement conditions</p>
+        </div>
+
+        <div class="content">
+            <div class="problem-statement animate-slide">
+                <h2>📋 Problem Statement</h2>
+                <p><strong>Given events E and F in sample space S with:</strong></p>
+                <div class="given-data">
+                    <div class="data-card">
+                        <div class="data-value">
+                            <span class="fraction">
+                                <span class="numerator">5</span>
+                                <span class="denominator">8</span>
+                            </span>
+                        </div>
+                        <div class="data-label">Pr[E]</div>
+                    </div>
+                    <div class="data-card">
+                        <div class="data-value">
+                            <span class="fraction">
+                                <span class="numerator">3</span>
+                                <span class="denominator">4</span>
+                            </span>
+                        </div>
+                        <div class="data-label">Pr[F]</div>
+                    </div>
+                    <div class="data-card">
+                        <div class="data-value">0</div>
+                        <div class="data-label">Pr[(E ∪ F)′]</div>
+                    </div>
+                </div>
+                <p><strong>Find:</strong> (1) Pr[E | F] and (2) Pr[F | E]</p>
+            </div>
+
+            <div class="key-insight animate-slide">
+                <h3>🔑 Key Insight</h3>
+                <p>Since <strong>Pr[(E ∪ F)′] = 0</strong>, this means that <strong>Pr[E ∪ F] = 1</strong></p>
+                <p>In other words, <span class="highlight">E ∪ F = S</span> (the entire sample space)</p>
+                <p>This is a crucial constraint that will help us find Pr[E ∩ F]!</p>
+            </div>
+
+            <div class="venn-container">
+                <svg width="450" height="320" viewBox="0 0 450 320">
+                    <!-- Sample Space -->
+                    <rect x="25" y="25" width="400" height="270" fill="#f8f9fa" stroke="#2c3e50" stroke-width="3" rx="12"/>
+                    <text x="35" y="45" font-size="18" font-weight="bold" fill="#2c3e50">Sample Space S</text>
+                    
+                    <!-- Circle E -->
+                    <circle cx="180" cy="160" r="85" fill="rgba(52, 152, 219, 0.4)" stroke="#3498db" stroke-width="4"/>
+                    <text x="120" y="110" font-size="16" font-weight="bold" fill="#2c3e50">E</text>
+                    
+                    <!-- Circle F -->
+                    <circle cx="270" cy="160" r="85" fill="rgba(231, 76, 60, 0.4)" stroke="#e74c3c" stroke-width="4"/>
+                    <text x="320" y="110" font-size="16" font-weight="bold" fill="#2c3e50">F</text>
+                    
+                    <!-- Intersection -->
+                    <text x="220" y="165" font-size="14" font-weight="bold" fill="#2c3e50">E ∩ F</text>
+                    
+                    <!-- Labels -->
+                    <text x="140" y="165" font-size="12" fill="#2c3e50">E only</text>
+                    <text x="300" y="165" font-size="12" fill="#2c3e50">F only</text>
+                    
+                    <!-- Important note -->
+                    <text x="30" y="285" font-size="14" font-weight="bold" fill="#e74c3c">Note: E ∪ F covers entire sample space (no area outside circles)</text>
+                </svg>
+            </div>
+
+            <div class="solution-section animate-slide">
+                <h3 class="solution-title">
+                    <span class="number-badge">1</span>
+                    Finding Pr[E ∩ F] using the constraint
+                </h3>
+                
+                <div class="solution-steps">
+                    <div class="step">
+                        <strong>Step 1:</strong> Use the inclusion-exclusion principle
+                        <div class="formula">
+                            Pr[E ∪ F] = Pr[E] + Pr[F] - Pr[E ∩ F]
+                        </div>
+                        <p>Since Pr[E ∪ F] = 1 (from the given constraint):</p>
+                        <div class="math-expression">1 = Pr[E] + Pr[F] - Pr[E ∩ F]</div>
+                    </div>
+                    
+                    <div class="step">
+                        <strong>Step 2:</strong> Substitute the known values:
+                        <div class="math-expression">
+                            1 = <span class="fraction"><span class="numerator">5</span><span class="denominator">8</span></span> + <span class="fraction"><span class="numerator">3</span><span class="denominator">4</span></span> - Pr[E ∩ F]
+                        </div>
+                        <p>Convert to common denominator:</p>
+                        <div class="math-expression">
+                            1 = <span class="fraction"><span class="numerator">5</span><span class="denominator">8</span></span> + <span class="fraction"><span class="numerator">6</span><span class="denominator">8</span></span> - Pr[E ∩ F]
+                        </div>
+                    </div>
+                    
+                    <div class="step">
+                        <strong>Step 3:</strong> Solve for Pr[E ∩ F]:
+                        <div class="math-expression">
+                            1 = <span class="fraction"><span class="numerator">11</span><span class="denominator">8</span></span> - Pr[E ∩ F]
+                        </div>
+                        <div class="math-expression">
+                            Pr[E ∩ F] = <span class="fraction"><span class="numerator">11</span><span class="denominator">8</span></span> - 1 = <span class="highlight"><span class="fraction"><span class="numerator">3</span><span class="denominator">8</span></span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="solution-section animate-bounce">
+                <h3 class="solution-title">
+                    <span class="number-badge">2</span>
+                    Computing Pr[E | F]
+                </h3>
+                
+                <div class="solution-steps">
+                    <div class="step">
+                        <strong>Step 1:</strong> Apply the conditional probability formula:
+                        <div class="formula">
+                            Pr[E | F] = Pr[E ∩ F] / Pr[F]
+                        </div>
+                    </div>
+                    
+                    <div class="step">
+                        <strong>Step 2:</strong> Substitute our values:
+                        <div class="math-expression">
+                            Pr[E | F] = <span class="fraction"><span class="numerator">3/8</span><span class="denominator">3/4</span></span> = <span class="fraction"><span class="numerator">3</span><span class="denominator">8</span></span> × <span class="fraction"><span class="numerator">4</span><span class="denominator">3</span></span> = <span class="fraction"><span class="numerator">1</span><span class="denominator">2</span></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="result">
+                    Pr[E | F] = 1/2 = 0.5
+                </div>
+            </div>
+
+            <div class="solution-section animate-bounce">
+                <h3 class="solution-title">
+                    <span class="number-badge">3</span>
+                    Computing Pr[F | E]
+                </h3>
+                
+                <div class="solution-steps">
+                    <div class="step">
+                        <strong>Step 1:</strong> Apply the conditional probability formula:
+                        <div class="formula">
+                            Pr[F | E] = Pr[E ∩ F] / Pr[E]
+                        </div>
+                    </div>
+                    
+                    <div class="step">
+                        <strong>Step 2:</strong> Substitute our values:
+                        <div class="math-expression">
+                            Pr[F | E] = <span class="fraction"><span class="numerator">3/8</span><span class="denominator">5/8</span></span> = <span class="fraction"><span class="numerator">3</span><span class="denominator">8</span></span> × <span class="fraction"><span class="numerator">8</span><span class="denominator">5</span></span> = <span class="fraction"><span class="numerator">3</span><span class="denominator">5</span></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="result">
+                    Pr[F | E] = 3/5 = 0.6
+                </div>
+            </div>
+
+            <div class="solution-section animate-slide" style="background: linear-gradient(135deg, #fff3cd, #ffeaa7);">
+                <h3 class="solution-title" style="color: #856404;">
+                    📊 Final Summary & Verification
+                </h3>
+                
+                <div class="solution-steps">
+                    <div class="step">
+                        <strong>Complete Solution:</strong>
+                        <ul style="margin-left: 20px; margin-top: 15px; line-height: 1.8;">
+                            <li><strong>Pr[E ∩ F] = 3/8 = 0.375</strong></li>
+                            <li><strong>Pr[E | F] = 1/2 = 0.5</strong></li>
+                            <li><strong>Pr[F | E] = 3/5 = 0.6</strong></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="step">
+                        <strong>Verification Check:</strong>
+                        <p>Let's verify our constraint is satisfied:</p>
+                        <div class="math-expression">
+                            Pr[E ∪ F] = Pr[E] + Pr[F] - Pr[E ∩ F] = 5/8 + 3/4 - 3/8 = 5/8 + 6/8 - 3/8 = 8/8 = 1 ✓
+                        </div>
+                    </div>
+                    
+                    <div class="step">
+                        <strong>Interpretation:</strong>
+                        <p style="margin-top: 10px;">
+                            • Given that F occurs, there's a 50% chance E also occurs<br>
+                            • Given that E occurs, there's a 60% chance F also occurs<br>
+                            • The events have significant overlap (3/8 of the sample space)
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sequential animation delays
+        const animateElements = document.querySelectorAll('.animate-slide, .animate-bounce');
+        animateElements.forEach((el, index) => {
+            el.style.animationDelay = `${index * 0.3}s`;
+        });
+
+        // Enhanced hover effects
+        const dataCards = document.querySelectorAll('.data-card');
+        dataCards.forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.style.transform = 'translateY(-10px) scale(1.05)';
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'translateY(0) scale(1)';
+            });
+        });
+
+        // Formula hover effects
+        const formulas = document.querySelectorAll('.formula');
+        formulas.forEach(formula => {
+            formula.addEventListener('mouseenter', () => {
+                formula.style.transform = 'scale(1.02)';
+            });
+            
+            formula.addEventListener('mouseleave', () => {
+                formula.style.transform = 'scale(1)';
+            });
+        });
+    </script>
+</body>
+</html>
